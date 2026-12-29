@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>گیم‌نت فونیکس | رزرو آنلاین</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0713;--panel:#191126;--line:#3d2856;--accent:#b56cff;--muted:#c5b7d5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#54227a55,transparent 35%),var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+.wrap{width:min(980px,92%);margin:auto}header{padding:22px 0;border-bottom:1px solid var(--line)}.logo{font-size:24px;font-weight:bold;color:#fff}.logo span{color:var(--accent)}
+.hero{padding:48px 0 24px}.hero h1{font-size:clamp(28px,5vw,46px);margin:0 0 8px}.hero p,.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0 42px}.card{background:linear-gradient(145deg,#241632,#15101f);border:1px solid var(--line);border-radius:18px;padding:22px}
+h2{margin-top:0}form{display:grid;gap:12px}label{font-size:14px;color:#e7d9f4}input,select,textarea{width:100%;padding:12px;border:1px solid #55406c;border-radius:10px;background:#0d0915;color:white;font:inherit}
+button{border:0;border-radius:10px;padding:12px 18px;background:linear-gradient(110deg,#b45cff,#7436c8);color:white;font-weight:bold;font:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:#30213f;border:1px solid var(--line)}.danger{background:#7d263b}
+.notice{font-size:13px;color:var(--muted)}.result{padding:12px;border-radius:10px;background:#100b19;white-space:pre-wrap;overflow-wrap:anywhere}.hidden{display:none}
+table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#d8b2ff}.table-wrap{overflow:auto}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:6px 9px;font-size:12px}
+footer{padding:24px 0;text-align:center;color:var(--muted);border-top:1px solid var(--line)}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.card{padding:17px}.hero{padding-top:30px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo">PHOENIX <span>GAME NET</span></div></div></header>
+<main class="wrap">
+<section class="hero"><h1>رزرو آنلاین سانس 🎮</h1><p>درخواستت را ثبت کن؛ مدیر گیم‌نت پس از بررسی، سانس را تأیید می‌کند.</p></section>
+<div class="grid">
+<section class="card">
+<h2>ثبت درخواست رزرو</h2>
+<form id="booking-form">
+<div><label for="customer-name">نام</label><input id="customer-name" maxlength="60" required></div>
+<div><label for="customer-phone">شماره تماس (اختیاری)</label><input id="customer-phone" type="tel" maxlength="20"></div>
+<div><label for="booking-date">تاریخ</label><input id="booking-date" type="date" required></div>
+<div><label for="start-time">ساعت شروع</label><select id="start-time"><option value="16">۱۶:۰۰</option><option value="17">۱۷:۰۰</option><option value="18">۱۸:۰۰</option><option value="19">۱۹:۰۰</option><option value="20">۲۰:۰۰</option></select></div>
+<div><label for="duration">مدت</label><select id="duration"><option value="1">۱ ساعت</option><option value="2">۲ ساعت</option><option value="3">۳ ساعت</option><option value="4">۴ ساعت</option></select></div>
+<div><label for="controllers">تعداد دسته</label><select id="controllers"><option value="1">یک دسته</option><option value="4">چهار دسته</option></select></div>
+<div><label for="game">بازی</label><select id="game"><option>EA SPORTS FC</option><option>Call of Duty</option><option>GTA</option><option>بازی دیگر</option></select></div>
+<div><label for="notes">توضیحات (اختیاری)</label><textarea id="notes" rows="2" maxlength="300"></textarea></div>
+<button id="submit-booking" type="submit">ثبت درخواست آنلاین</button>
+<div id="booking-result" class="result" aria-live="polite">درخواست شما پس از ثبت در پایگاه داده برای مدیر قابل مشاهده است.</div>
+</form>
+</section>
+<section class="card">
+<h2>ورود مدیر</h2>
+<p class="notice">مدیر با ایمیل و رمز حساب Appwrite وارد می‌شود. اطلاعات ورود را در اختیار دیگران قرار ندهید.</p>
+<form id="manager-login">
+<div><label for="manager-email">ایمیل مدیر</label><input id="manager-email" type="email" autocomplete="username" required></div>
+<div><label for="manager-password">رمز عبور</label><input id="manager-password" type="password" autocomplete="current-password" required></div>
+<button id="login-button" type="submit">ورود به پنل مدیریت</button>
+<div id="login-result" class="result" aria-live="polite"></div>
+</form>
+<div id="manager-panel" class="hidden">
+<div class="actions" style="margin:15px 0"><button class="secondary" id="reload-bookings" type="button">به‌روزرسانی رزروها</button><button class="danger" id="logout" type="button">خروج</button></div>
+<h2>درخواست‌های ثبت‌شده</h2>
+<div id="manager-result" class="notice"></div>
+<div class="table-wrap"><table><thead><tr><th>کد</th><th>نام و تماس</th><th>تاریخ و ساعت</th><th>مدت/دسته</th><th>بازی و توضیح</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="booking-rows"><tr><td colspan="7">هنوز بارگذاری نشده است.</td></tr></tbody></table></div>
+</div>
+</section>
+</div>
+<section class="card" style="margin-bottom:38px">
+<h2>پیگیری درخواست</h2>
+<p class="notice">برای حفظ حریم خصوصی مشتریان، وضعیت درخواست از طریق پنل مدیر یا تماس با گیم‌نت اعلام می‌شود. کد پیگیری خود را نگه دارید.</p>
+</section>
+</main>
+<footer><div class="wrap">© گیم‌نت فونیکس</div></footer>
+<script>
+'use strict';
+
+/* تنظیمات پروژه Appwrite گیم‌نت فونیکس */
+const CONFIG = {
+  endpoint: 'https://fra.cloud.appwrite.io/v1',
+  projectId: '6b3402950014a67ef1d9',
+  databaseId: 'phoenix-bookings',
+  tableId: 'bookings',
+  managerUserId: '6b341310001c62e52689'
+};
+
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat('fa-IR').format(Number(n) || 0);
+const apiBase = `/tablesdb/${encodeURIComponent(CONFIG.databaseId)}/tables/${encodeURIComponent(CONFIG.tableId)}/rows`;
+let currentRows = [];
+
+async function api(path, method = 'GET', body) {
+  const response = await fetch(CONFIG.endpoint + path, {
+    method,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Appwrite-Project': CONFIG.projectId
+    },
+    ...(body ? { body: JSON.stringify(body) } : {})
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || `خطای سرور (${response.status})`);
+  return data;
+}
+
+function makeCode() {
+  return 'PHX-' + Date.now().toString().slice(-8);
+}
+
+function decodeRow(row) {
+  const noteText = String(row.notes || '');
+  const gameMatch = noteText.match(/بازی: (.*?) \| توضیح: /);
+  const noteMatch = noteText.match(/توضیح: ([\s\S]*)$/);
+  return {
+    id: row.$id,
+    code: row.customer_id || row.$id,
+    name: row.customer_name || '',
+    phone: row.customer_phone || '',
+    date: row.booking_date || '',
+    time: row.start_time || '',
+    duration: Number(row.duration) || 1,
+    controllers: Number(row.controller_count) || 1,
+    game: gameMatch ? gameMatch[1] : '',
+    note: noteMatch ? noteMatch[1] : noteText,
+    status: row.status || 'در انتظار'
+  };
+}
+
+function showError(target, error) {
+  $(target).textContent = error.message || String(error);
+}
+
+$('booking-date').min = new Date().toISOString().slice(0, 10);
+
+$('booking-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('submit-booking');
+  const date = $('booking-date').value;
+  const start = Number($('start-time').value);
+  const duration = Number($('duration').value);
+  const controllers = Number($('controllers').value);
+  const name = $('customer-name').value.trim();
+  const phone = $('customer-phone').value.trim();
+  if (phone && !/^[+0-9۰-۹٠-٩\s()-]{7,20}$/.test(phone)) {
+    $('booking-result').textContent = 'شماره تماس را بررسی کنید.';
+    return;
+  }
+  const chosen = new Date(date + 'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  if (!date || Number.isNaN(chosen.getTime()) || chosen < today) {
+    $('booking-result').textContent = 'تاریخ امروز یا روزهای آینده را انتخاب کنید.';
+    return;
+  }
+  if (chosen.getTime() === today.getTime() && start <= new Date().getHours()) {
+    $('booking-result').textContent = 'ساعت انتخابی گذشته است.';
+    return;
+  }
+  const end = start + duration;
+  if (end > 24) {
+    $('booking-result').textContent = 'مدت انتخابی از ساعت ۲۴ عبور می‌کند.';
+    return;
+  }
+
+  const hourlyPrice = controllers === 4 ? 300000 : 200000;
+  const total = hourlyPrice * duration;
+  const code = makeCode();
+  const time = `${String(start).padStart(2,'0')}:00 تا ${String(end).padStart(2,'0')}:00`;
+  const game = $('game').value;
+  const note = $('notes').value.trim();
+
+  /* هر ردیف فقط برای مدیر قابل خواندن/ویرایش است؛ مهمان‌ها فقط Create دارند. */
+  const rowPermissions = [
+    `read("user:${CONFIG.managerUserId}")`,
+    `update("user:${CONFIG.managerUserId}")`,
+    `delete("user:${CONFIG.managerUserId}")`
+  ];
+
+  const payload = {
+    rowId: 'unique()',
+    data: {
+      customer_name: name,
+      customer_phone: phone,
+      booking_date: date,
+      start_time: time,
+      duration,
+      controller_count: controllers,
+      status: 'در انتظار',
+      notes: `بازی: ${game} | توضیح: ${note}`,
+      total_price: total,
+      customer_id: code
+    },
+    permissions: rowPermissions
+  };
+
+  button.disabled = true;
+  button.textContent = 'در حال ثبت...';
+  $('booking-result').textContent = 'در حال ارسال درخواست به پایگاه داده...';
+  try {
+    await api(apiBase, 'POST', payload);
+    $('booking-result').textContent =
+      `درخواست با موفقیت ثبت شد.\nکد پیگیری: ${code}\nتاریخ: ${date}\nساعت: ${time}\nمبلغ تخمینی: ${money(total)} تومان\nتأیید نهایی پس از بررسی مدیر انجام می‌شود.`;
+    $('notes').value = '';
+  } catch (error) {
+    showError('booking-result', error);
+    $('booking-result').textContent += '\nاگر خطای Permission دریافت شد، دسترسی Create برای Any و RLS جدول را بررسی کنید.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'ثبت درخواست آنلاین';
+  }
+});
+
+$('manager-login').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('login-button');
+  button.disabled = true;
+  $('login-result').textContent = 'در حال ورود...';
+  try {
+    await api('/account/sessions/email', 'POST', {
+      email: $('manager-email').value.trim(),
+      password: $('manager-password').value
+    });
+    $('manager-panel').classList.remove('hidden');
+    $('manager-login').classList.add('hidden');
+    $('login-result').textContent = '';
+    await loadBookings();
+  } catch (error) {
+    showError('login-result', error);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function loadBookings() {
+  $('manager-result').textContent = 'در حال دریافت رزروها...';
+  try {
+    const query = encodeURIComponent(JSON.stringify({method:'limit',values:[100]}));
+    const result = await api(apiBase + '?queries[]=' + query);
+    currentRows = (result.rows || []).map(decodeRow);
+    renderRows();
+    $('manager-result').textContent = `${money(currentRows.length)} درخواست دریافت شد.`;
+  } catch (error) {
+    showError('manager-result', error);
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[ch]);
+}
+
+function renderRows() {
+  const host = $('booking-rows');
+  if (!currentRows.length) {
+    host.innerHTML = '<tr><td colspan="7">هنوز رزروی ثبت نشده است.</td></tr>';
+    return;
+  }
+  host.innerHTML = currentRows.map((row, index) => `
+    <tr>
+      <td>${escapeHtml(row.code)}</td>
+      <td>${escapeHtml(row.name)}<br>${escapeHtml(row.phone)}</td>
+      <td>${escapeHtml(row.date)}<br>${escapeHtml(row.time)}</td>
+      <td>${row.duration} ساعت / ${row.controllers} دسته<br>${money(row.total)} تومان</td>
+      <td>${escapeHtml(row.game)}<br>${escapeHtml(row.note)}</td>
+      <td>${escapeHtml(row.status)}</td>
+      <td><div class="actions">
+        <button type="button" data-action="تأیید شد" data-index="${index}">تأیید</button>
+        <button type="button" class="secondary" data-action="انجام شد" data-index="${index}">تکمیل</button>
+        <button type="button" class="danger" data-action="لغو شده" data-index="${index}">لغو</button>
+        <button type="button" class="danger" data-delete="${index}">حذف</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+$('booking-rows').addEventListener('click', async event => {
+  const statusButton = event.target.closest('[data-action]');
+  const deleteButton = event.target.closest('[data-delete]');
+  if (!statusButton && !deleteButton) return;
+  const index = Number((statusButton || deleteButton).dataset.index ?? (statusButton || deleteButton).dataset.delete);
+  const row = currentRows[index];
+  if (!row) return;
+  try {
+    if (statusButton) {
+      await api(apiBase + '/' + encodeURIComponent(row.id), 'PATCH', {
+        data: { status: statusButton.dataset.action }
+      });
+    } else {
+      if (!confirm('این رزرو برای همیشه حذف شود؟')) return;
+      await api(apiBase + '/' + encodeURIComponent(row.id), 'DELETE');
+    }
+    await loadBookings();
+  } catch (error) {
+    $('manager-result').textContent = error.message || String(error);
+  }
+});
+
+$('reload-bookings').addEventListener('click', loadBookings);
+$('logout').addEventListener('click', async () => {
+  try { await api('/account/sessions/current', 'DELETE'); } catch (_) {}
+  currentRows = [];
+  $('booking-rows').innerHTML = '<tr><td colspan="7">برای مشاهده رزروها وارد شوید.</td></tr>';
+  $('manager-panel').classList.add('hidden');
+  $('manager-login').classList.remove('hidden');
+  $('manager-password').value = '';
+  $('login-result').textContent = 'از حساب مدیر خارج شدید.';
+});
+</script>
+</body>
+</html>
